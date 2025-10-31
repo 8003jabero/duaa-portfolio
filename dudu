@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Duaa Jaber — Creative Marketing Motion (V6)</title>
+
+<!-- GSAP & plugins -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+
+<style>
+  /* --------------------
+     Design tokens
+  -------------------- */
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Poppins:wght@600;700&display=swap');
+  :root{
+    --bg-1:#fbfafb;          /* soft off-white */
+    --bg-2:#efeaf2;          /* misty lavender */
+    --muted:#6b6670;         /* warm grey text */
+    --charcoal:#0f0e10;      /* strong text */
+    --accent-1:#ff7b9c;      /* coral-pink */
+    --accent-2:#b99bff;      /* lilac */
+    --glass:rgba(16,12,18,.04);
+    --glass-2:rgba(255,255,255,.82);
+    --max:1200px;
+    --pad: min(5vw, 48px);
+    --radius:14px;
+    --shadow:0 8px 30px rgba(16,12,18,.06);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+    color:var(--charcoal);
+    background:linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{max-width:100%; display:block}
+
+  /* Layout helpers */
+  .container{max-width:var(--max); margin:0 auto; padding:0 var(--pad)}
+  section{position:relative; z-index:2; padding:84px 0}
+  h2{font-family:Poppins; font-size:clamp(1.6rem, 2vw + 1rem, 2rem); margin:0 0 12px}
+  p{line-height:1.6}
+
+  /* --------------------
+     Header + nav
+  -------------------- */
+  header{position:fixed; inset:0 0 auto 0; z-index:1400; padding:14px var(--pad); display:flex; align-items:center; justify-content:space-between; background:transparent; transition:background .25s, backdrop-filter .25s, box-shadow .25s}
+  header.scrolled{backdrop-filter:blur(6px); background:rgba(255,255,255,.6); box-shadow:0 6px 20px rgba(16,12,18,.06)}
+  .logo{font-family:Poppins; font-weight:700; font-size:1.02rem}
+  nav.desktop-nav{display:flex; align-items:center; gap:18px}
+  nav.desktop-nav a{color:var(--muted); text-decoration:none; font-weight:600}
+  nav.desktop-nav a:hover{color:var(--accent-1)}
+
+  .progress-bar{position:fixed; left:0; right:0; top:64px; height:3px; background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); transform-origin:left center; z-index:1500; pointer-events:none; opacity:.95}
+
+  /* Hamburger */
+  .hamburger{display:none; background:transparent; border:0; padding:8px; border-radius:10px; cursor:pointer; width:44px; height:44px; align-items:center; justify-content:center}
+  .hamburger svg{width:22px; height:22px}
+  .hamburger:focus{outline:2px solid rgba(185,155,255,.28)}
+
+  /* Drawer */
+  .side-drawer{position:fixed; top:0; right:0; height:100dvh; width:min(86%, 320px); z-index:1600; transform:translateX(100%); box-shadow:-40px 80px 120px rgba(16,12,18,.08); backdrop-filter:blur(8px); background:linear-gradient(180deg,var(--glass-2), rgba(255,255,255,.86)); padding:28px 22px; display:flex; flex-direction:column; gap:20px}
+  .drawer-links{display:flex; flex-direction:column; gap:12px; margin-top:8px}
+  .drawer-links a{color:var(--charcoal); text-decoration:none; font-weight:700; padding:10px 8px; border-radius:8px}
+  .drawer-links a.small{font-weight:600; color:var(--muted)}
+  .side-drawer .close-btn{align-self:flex-end; background:transparent; border:0; padding:8px; border-radius:10px; cursor:pointer}
+  .drawer-footer{margin-top:auto; color:var(--muted); font-size:.98rem}
+
+  .curtain{position:fixed; inset:0; z-index:1550; pointer-events:none; background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0)); opacity:0; display:none}
+  .curtain.active{display:block; pointer-events:auto; opacity:1}
+
+  /* --------------------
+     Hero
+  -------------------- */
+  .hero{min-height:92svh; display:grid; place-items:center; padding-top:120px}
+  .hero-inner{display:grid; grid-template-columns:1.2fr .8fr; gap:40px; align-items:center}
+  .hero-left{min-width:260px}
+  .eyebrow{color:var(--muted); text-transform:uppercase; letter-spacing:2px; font-size:.78rem; margin-bottom:12px}
+  .headline{font-family:Poppins, sans-serif; font-weight:700; margin:0 0 12px; line-height:1.08; 
+    font-size:clamp(1.6rem, 3.5vw + .5rem, 3.2rem); 
+    word-break:break-word; overflow-wrap:break-word}
+  .headline .word{display:inline}
+  .headline .letter{display:inline-block}
+  .tagline{font-size:clamp(.95rem, .6vw + .8rem, 1.1rem); color:var(--muted); margin-bottom:20px; min-height:1.6em; display:flex; align-items:center; gap:10px}
+  .tagline .dot{width:10px; height:10px; border-radius:50%; background:var(--accent-2); opacity:.85}
+  .cta{display:inline-block; padding:12px 20px; border-radius:999px; background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); color:#fff; font-weight:700; text-decoration:none; transition:transform .18s, box-shadow .18s}
+  .cta:hover{transform:translateY(-4px); box-shadow:0 18px 40px rgba(185,155,255,.12)}
+
+  .hero-right{border-radius:var(--radius); background:var(--glass); box-shadow:var(--shadow); padding:20px; min-height:240px; display:flex; align-items:center; justify-content:center}
+  .preview{font-weight:700; font-family:Poppins}
+
+  /* Ambient waves */
+  .waves{position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  .wave{position:absolute; border-radius:40%; opacity:.95; filter:blur(64px)}
+  .wave.w1{width:900px; height:600px; background:linear-gradient(120deg,rgba(185,155,255,.55),rgba(255,123,156,.45)); left:-220px; top:-120px; transform:rotate(-12deg)}
+  .wave.w2{width:700px; height:520px; background:linear-gradient(120deg,rgba(255,123,156,.35),rgba(185,155,255,.25)); right:-160px; bottom:-140px}
+  .wave.w3{width:480px; height:420px; background:linear-gradient(120deg,rgba(200,170,240,.2),rgba(255,200,210,.15)); left:10%; bottom:-80px; opacity:.85}
+
+  /* Floating icons (very subtle) */
+  .icons{position:absolute; inset:0; z-index:1; pointer-events:none}
+  .icon{position:absolute; width:42px; height:42px; opacity:.18; stroke:var(--muted); fill:none; stroke-width:1.6}
+
+  /* --------------------
+     About
+  -------------------- */
+  #about .content{max-width:900px; color:var(--muted)}
+
+  /* --------------------
+     Portfolio grid — unified card heights
+  -------------------- */
+  .projects-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:22px; margin-top:18px}
+  .card{display:flex; flex-direction:column; background:#fff; border-radius:12px; box-shadow:var(--shadow); overflow:hidden; transition:transform .35s, box-shadow .35s; min-height:100%}
+  .card:hover{transform:translateY(-6px); box-shadow:0 30px 70px rgba(16,12,18,.08)}
+  .card-media{aspect-ratio:16/9; overflow:hidden}
+  .card-media img{width:100%; height:100%; object-fit:cover}
+  .card-body{display:flex; flex-direction:column; padding:14px 12px 16px; gap:8px; flex:1}
+  .card-body h3{margin:0; font-size:1.05rem}
+  .card-body p{margin:0; color:var(--muted)}
+  /* ensures equal heights across rows */
+  .card-spacer{margin-top:auto}
+
+  /* --------------------
+     Skills
+  -------------------- */
+  .skills-wrap{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+  .skill-pill{display:inline-block; padding:8px 14px; border-radius:999px; background:linear-gradient(180deg,#fff,#f7f7f8); color:var(--charcoal); font-weight:600}
+
+  /* --------------------
+     Contact — consistent field sizing
+  -------------------- */
+  #contact .content{max-width:720px}
+  form.contact-form{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .field{grid-column:span 1}
+  .field--full{grid-column:1 / -1}
+  input, textarea{width:100%; padding:12px 14px; border-radius:10px; border:1px solid rgba(16,12,18,.08); background:#fff; color:var(--charcoal); font:inherit}
+  textarea{resize:vertical; min-height:140px}
+  button[type="submit"]{justify-self:start; padding:12px 18px; border-radius:999px; background:linear-gradient(90deg,var(--accent-1),var(--accent-2)); border:none; color:#fff; font-weight:700; cursor:pointer}
+
+  /* Footer */
+  footer{padding:28px var(--pad); text-align:center; color:var(--muted); background:transparent; margin-top:18px}
+
+  /* --------------------
+     Responsive adjustments
+  -------------------- */
+  @media (max-width: 1100px){
+    .hero-inner{grid-template-columns:1fr; gap:18px}
+    .hero-right{min-height:200px}
+  }
+  @media (max-width: 980px){
+    header{padding:12px var(--pad)}
+    nav.desktop-nav{display:none}
+    .hamburger{display:flex}
+    .hero{padding-top:96px}
+  }
+  @media (max-width: 720px){
+    section{padding:64px 0}
+    .headline{line-height:1.1}
+    form.contact-form{grid-template-columns:1fr}
+    button[type="submit"]{justify-self:stretch}
+  }
+  @media (max-width: 520px){
+    .logo{font-size:.98rem}
+  }
+
+  /* Reduce motion */
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+    .wave{filter:none}
+  }
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="logo">Duaa Jaber</div>
+
+  <nav class="desktop-nav" id="main-nav">
+    <a href="#about" data-target="about">About</a>
+    <a href="#projects" data-target="projects">Portfolio</a>
+    <a href="#skills" data-target="skills">Skills</a>
+    <a href="#contact" data-target="contact">Contact</a>
+  </nav>
+
+  <!-- hamburger for smaller screens -->
+  <button class="hamburger" id="hamburger" aria-label="Open menu" aria-controls="side-drawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path id="ham1" d="M3 7h18"></path>
+      <path id="ham2" d="M3 12h18"></path>
+      <path id="ham3" d="M3 17h18"></path>
+    </svg>
+  </button>
+</header>
+
+<div class="progress-bar" id="progress" style="transform:scaleX(0)"></div>
+<div class="curtain" id="curtain"></div>
+
+<!-- side drawer markup -->
+<aside class="side-drawer" id="side-drawer" aria-hidden="true" role="dialog" aria-label="Site navigation">
+  <button class="close-btn" id="drawer-close" aria-label="Close menu">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div style="font-weight:700; font-size:1.08rem">Menu</div>
+  <nav class="drawer-links" id="drawer-links">
+    <a href="#about" data-target="about">About</a>
+    <a href="#projects" data-target="projects">Portfolio</a>
+    <a href="#skills" data-target="skills">Skills</a>
+    <a href="#contact" data-target="contact">Contact</a>
+    <a class="small" href="mailto:hello@duaa.example">hello@duaa.example</a>
+  </nav>
+  <div class="drawer-footer">© 2025 Duaa Jaber</div>
+</aside>
+
+<section class="hero" id="home" aria-labelledby="hero-title">
+  <div class="waves" aria-hidden="true">
+    <div class="wave w1"></div>
+    <div class="wave w2"></div>
+    <div class="wave w3"></div>
+  </div>
+
+  <div class="icons" id="icons" aria-hidden="true">
+    <svg class="icon" id="ic1" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></svg>
+    <svg class="icon" id="ic2" viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/></svg>
+    <svg class="icon" id="ic3" viewBox="0 0 24 24"><path d="M5 12c2-4 6-6 10-6s8 2 10 6"/></svg>
+    <svg class="icon" id="ic4" viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/></svg>
+    <svg class="icon" id="ic5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </div>
+
+  <div class="container hero-inner">
+    <div class="hero-left">
+      <div class="eyebrow">Marketing • Content • Media</div>
+      <h1 class="headline" id="hero-title"><!-- letters injected --></h1>
+      <div class="tagline"><div class="dot"></div><div id="tagline" aria-live="polite"></div></div>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+        <a class="cta" href="#projects" id="cta">See My Work</a>
+        <a href="#contact" style="color:var(--muted); font-weight:600; text-decoration:none">Contact</a>
+      </div>
+    </div>
+    <div class="hero-right" aria-hidden="true"><div class="preview">Playful Professional Motion</div></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <h2>About Me</h2>
+    <div class="content">
+      <p>I create strategic marketing and content that captures attention and drives measurable results. I combine creative storytelling with analytics to produce campaigns, manage media, and craft content that converts.</p>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="container">
+    <h2>Portfolio</h2>
+    <div class="projects-grid">
+      <!-- Card 1 -->
+      <article class="card">
+        <div class="card-media">
+          <img src="https://via.placeholder.com/900x540" alt="Willos Coffee Campaign cover" loading="lazy" />
+        </div>
+        <div class="card-body">
+          <h3>Willos Coffee Campaign</h3>
+          <p>Developed an email and social campaign that increased engagement through segmentation and storytelling.</p>
+          <div class="card-spacer"></div>
+        </div>
+      </article>
+      <!-- Card 2 -->
+      <article class="card">
+        <div class="card-media">
+          <img src="https://via.placeholder.com/900x540" alt="Poppi Beverage Launch cover" loading="lazy" />
+        </div>
+        <div class="card-body">
+          <h3>Poppi Beverage Launch</h3>
+          <p>Led visual asset creation and influencer outreach to increase brand awareness during launch.</p>
+          <div class="card-spacer"></div>
+        </div>
+      </article>
+      <!-- Card 3 -->
+      <article class="card">
+        <div class="card-media">
+          <img src="https://via.placeholder.com/900x540" alt="PL Email Campaign cover" loading="lazy" />
+        </div>
+        <div class="card-body">
+          <h3>PL Email Campaign</h3>
+          <p>Built personalized email flows that improved open and click-through rates via segmentation.</p>
+          <div class="card-spacer"></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="container">
+    <h2>Skills</h2>
+    <div class="content">
+      <div class="skills-wrap">
+        <span class="skill-pill">Content Strategy</span>
+        <span class="skill-pill">Digital Media</span>
+        <span class="skill-pill">Email Marketing</span>
+        <span class="skill-pill">Social Strategy</span>
+        <span class="skill-pill">Analytics</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="container">
+    <h2>Contact</h2>
+    <div class="content">
+      <form class="contact-form" action="#" method="post">
+        <div class="field"><input type="text" name="name" placeholder="Your Name" required></div>
+        <div class="field"><input type="email" name="email" placeholder="Your Email" required></div>
+        <div class="field field--full"><textarea name="message" rows="6" placeholder="Your Message" required></textarea></div>
+        <div class="field field--full"><button type="submit">Send Message</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>© 2025 Duaa Jaber — Creative Marketing Motion</footer>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+  // Header scroll effect
+  const header = document.getElementById('header');
+  window.addEventListener('scroll', ()=>{
+    if(window.scrollY > 48) header.classList.add('scrolled'); else header.classList.remove('scrolled');
+  });
+
+  // Progress bar
+  const progress = document.getElementById('progress');
+  window.addEventListener('scroll', ()=>{
+    const h = document.documentElement;
+    const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight);
+    progress.style.transform = `scaleX(${Math.max(0, Math.min(1, pct))})`;
+  });
+
+  // Inject animated name safely (keeps inline flow to avoid overlap)
+  const heroTitle = document.getElementById('hero-title');
+  const nameText = "Hi, I'm Duaa Jaber";
+  function injectName(text){
+    const words = text.split(' ');
+    words.forEach((w, wi)=>{
+      const wspan = document.createElement('span');
+      wspan.className = 'word';
+      w.split('').forEach(ch=>{
+        const s = document.createElement('span');
+        s.className = 'letter';
+        s.textContent = ch;
+        wspan.appendChild(s);
+      });
+      if(wi < words.length -1){
+        const sp = document.createElement('span'); sp.className='letter'; sp.textContent=' '; wspan.appendChild(sp);
+      }
+      heroTitle.appendChild(wspan);
+    });
+  }
+  injectName(nameText);
+
+  // Animate letters
+  const letters = heroTitle.querySelectorAll('.letter');
+  gsap.set(letters, {opacity:0, y:22});
+  gsap.to(letters, {opacity:1, y:0, duration:0.6, stagger:{each:0.02, from:'start'}, ease:'power3.out', delay:0.06});
+
+  // Waves motion
+  gsap.to('.w1', {x:-120, y:-40, scale:1.02, duration:10, yoyo:true, repeat:-1, ease:'sine.inOut'});
+  gsap.to('.w2', {x:80, y:60, scale:.98, duration:12, yoyo:true, repeat:-1, ease:'sine.inOut', delay:.6});
+  gsap.to('.w3', {x:-40, y:40, scale:1.04, duration:9, yoyo:true, repeat:-1, ease:'sine.inOut', delay:1.1});
+
+  // Floating icons (subtle)
+  const icons = document.querySelectorAll('.icon');
+  icons.forEach((ic, i)=>{
+    ic.style.left = (10 + (i*14)) + '%';
+    ic.style.top = (6 + i*12) + '%';
+    gsap.to(ic, {y: -8 + Math.random()*18, x: -6 + Math.random()*12, duration:6 + Math.random()*6, repeat:-1, yoyo:true, ease:'sine.inOut', delay: i*0.3});
+  });
+
+  // Smooth nav (desktop)
+  const curtain = document.getElementById('curtain');
+  document.querySelectorAll('nav.desktop-nav a').forEach(link=>{
+    link.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const targetId = link.getAttribute('data-target');
+      if(!targetId) return;
+      curtain.style.display = 'block';
+      curtain.style.background = 'linear-gradient(135deg, rgba(255,123,156,0.12), rgba(185,155,255,0.12))';
+      curtain.style.opacity = '1';
+      gsap.to(curtain, {opacity:1, duration:0.25, ease:'power2.out', onComplete: ()=>{
+        gsap.to(window, {duration:0.8, scrollTo: `#${targetId}`, ease:'power3.inOut', onComplete: ()=>{
+          gsap.to(curtain, {opacity:0, duration:0.4, ease:'power2.inOut', onComplete: ()=> curtain.style.display='none'});
+        }});
+      }});
+    });
+  });
+
+  // Drawer controls
+  const drawer = document.getElementById('side-drawer');
+  const hamburger = document.getElementById('hamburger');
+  const drawerClose = document.getElementById('drawer-close');
+  const drawerLinks = document.querySelectorAll('#drawer-links a');
+  const drawerOpen = () => {
+    drawer.setAttribute('aria-hidden', 'false');
+    hamburger.setAttribute('aria-expanded', 'true');
+    curtain.style.display = 'block';
+    curtain.style.background = 'rgba(16,12,18,0.06)';
+    gsap.to(curtain, {opacity:1, duration:0.25, ease:'power2.out'});
+    gsap.to(drawer, {x:'0%', duration:0.42, ease:'power3.out'});
+    gsap.to('#ham1', {y:5, rotate:45, transformOrigin:'center', duration:0.2});
+    gsap.to('#ham2', {opacity:0, duration:0.16});
+    gsap.to('#ham3', {y:-5, rotate:-45, transformOrigin:'center', duration:0.2});
+  };
+  const drawerCloseFn = () => {
+    drawer.setAttribute('aria-hidden', 'true');
+    hamburger.setAttribute('aria-expanded', 'false');
+    gsap.to(curtain, {opacity:0, duration:0.25, ease:'power2.out', onComplete: ()=> curtain.style.display='none'});
+    gsap.to(drawer, {x:'100%', duration:0.34, ease:'power3.in'});
+    gsap.to('#ham1', {y:0, rotate:0, duration:0.16});
+    gsap.to('#ham2', {opacity:1, duration:0.16});
+    gsap.to('#ham3', {y:0, rotate:0, duration:0.16});
+  };
+  hamburger.addEventListener('click', ()=> hamburger.getAttribute('aria-expanded') === 'true' ? drawerCloseFn() : drawerOpen());
+  drawerClose.addEventListener('click', drawerCloseFn);
+  curtain.addEventListener('click', ()=> { if(hamburger.getAttribute('aria-expanded') === 'true') drawerCloseFn(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && hamburger.getAttribute('aria-expanded') === 'true') drawerCloseFn(); });
+  drawer.addEventListener('keydown', (e)=>{
+    if(e.key !== 'Tab') return;
+    const focusable = drawer.querySelectorAll('a, button');
+    if(!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length-1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  });
+  drawerLinks.forEach(l=>{
+    l.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const target = l.getAttribute('data-target');
+      if(!target) return;
+      drawerCloseFn();
+      setTimeout(()=> gsap.to(window, {duration:0.85, scrollTo:`#${target}`, ease:'power3.inOut'}), 280);
+    });
+  });
+
+  // Scroll reveals for cards
+  gsap.utils.toArray('.card').forEach((card, i)=>{
+    const dir = i % 2 === 0 ? -1 : 1;
+    gsap.from(card, {
+      scrollTrigger:{trigger:card, start:'top 85%', toggleActions:'play none none none'},
+      x: dir * 36, y: 24, opacity:0, duration:0.8, ease:'power3.out'
+    });
+  });
+
+  // About word-by-word reveal
+  const aboutP = document.querySelector('#about .content p');
+  function splitWords(node){
+    const words = node.textContent.split(' ');
+    node.textContent = '';
+    words.forEach((w,i)=>{
+      const span = document.createElement('span');
+      span.textContent = w + (i < words.length-1 ? ' ' : '');
+      span.style.display = 'inline-block';
+      span.style.opacity = '0';
+      node.appendChild(span);
+    });
+    return node.querySelectorAll('span');
+  }
+  const spans = splitWords(aboutP);
+  gsap.to(spans, {scrollTrigger:{trigger:'#about', start:'top 82%'}, opacity:1, y:0, duration:0.6, stagger:0.03, ease:'power3.out', from:'start'});
+
+  // Skills pop in
+  ScrollTrigger.create({trigger:'#skills', start:'top 82%', onEnter: ()=>{
+    gsap.from('.skill-pill', {y:24, opacity:0, duration:0.6, stagger:0.1, ease:'back.out(1.3)'});
+    gsap.fromTo('.skill-pill', {boxShadow:'0 0 0 rgba(0,0,0,0)'}, {boxShadow:'0 14px 40px rgba(255,123,156,0.06)', duration:1, repeat:1, yoyo:true, stagger:0.1});
+  }});
+
+  // Contact fade-in
+  ScrollTrigger.create({trigger:'#contact', start:'top 82%', onEnter: ()=>{
+    gsap.from('#contact input, #contact textarea', {y:22, opacity:0, duration:0.6, stagger:0.08, ease:'power3.out'});
+    gsap.from('#contact button', {scale:.94, opacity:0, duration:0.5, delay:0.35, ease:'back.out(1.6)'});
+  }});
+
+  // Parallax for waves
+  gsap.to('.waves', {y:30, ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:.6}});
+
+  // Resize safety: close drawer on desktop
+  window.addEventListener('resize', ()=>{ if(window.innerWidth > 980 && hamburger.getAttribute('aria-expanded') === 'true'){ drawerCloseFn(); }});
+
+  // Accessibility: reduce motion preference
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ gsap.globalTimeline.pause(); }
+</script>
+</body>
+</html>
